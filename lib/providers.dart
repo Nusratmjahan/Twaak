@@ -51,7 +51,7 @@ final productsRepoProvider =
 final journalRepoProvider =
     ChangeNotifierProvider<JournalRepository>((ref) => JournalRepository());
 final reviewsRepoProvider =
-    Provider<ReviewsRepository>((ref) => ReviewsRepository());
+    ChangeNotifierProvider<ReviewsRepository>((ref) => ReviewsRepository());
 
 // Services
 final recommenderProvider =

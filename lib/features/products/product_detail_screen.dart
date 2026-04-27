@@ -30,6 +30,10 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     final p = repo.all().firstWhere((e) => e.id == widget.productId);
     final reviewsRepo = ref.watch(reviewsRepoProvider);
     final reviews = reviewsRepo.forProduct(widget.productId);
+    final visibleRating = reviews.isNotEmpty
+        ? reviewsRepo.average(widget.productId)
+        : p.ratingAvg;
+    final visibleCount = reviews.isNotEmpty ? reviews.length : p.ratingCount;
 
     final imageList =
         p.images ?? (p.imageUrl != null ? [p.imageUrl!] : <String>[]);
@@ -86,7 +90,7 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                           Icon(Icons.star, color: Colors.amber[700], size: 20),
                           const SizedBox(width: 4),
                           Text(
-                            '${p.ratingAvg.toStringAsFixed(1)} (${p.ratingCount} reviews)',
+                            '${visibleRating.toStringAsFixed(1)} ($visibleCount reviews)',
                             style: TextStyle(
                               color: Colors.grey[700],
                               fontWeight: FontWeight.w500,
@@ -987,6 +991,7 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
   final _author = TextEditingController();
   final _text = TextEditingController();
   int _rating = 5;
+  bool _submitting = false;
 
   @override
   void dispose() {
@@ -995,23 +1000,36 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
     super.dispose();
   }
 
-  void _submit() {
+  Future<void> _submit() async {
+    if (_submitting) return;
     final repo = ref.read(reviewsRepoProvider);
     if (_text.text.trim().isEmpty) return;
-    repo.add(Review(
+    setState(() => _submitting = true);
+    try {
+      await repo.add(Review(
         productId: widget.productId,
         author: _author.text.isEmpty ? 'Anonymous' : _author.text.trim(),
         text: _text.text.trim(),
-        rating: _rating));
+        rating: _rating,
+      ));
 
-    // Force parent widget to rebuild by invalidating the provider
-    ref.invalidate(reviewsRepoProvider);
-
-    ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Review added')));
-    _author.clear();
-    _text.clear();
-    setState(() => _rating = 5);
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Review added')));
+      }
+      _author.clear();
+      _text.clear();
+      setState(() => _rating = 5);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Failed to add review: $e')));
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _submitting = false);
+      }
+    }
   }
 
   @override
@@ -1079,12 +1097,18 @@ class _ReviewFormState extends ConsumerState<ReviewForm> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _submit,
+                  onPressed: _submitting ? null : _submit,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.teal[600],
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Submit Review'),
+                  child: _submitting
+                      ? const SizedBox(
+                          height: 18,
+                          width: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Submit Review'),
                 ),
               ),
             ],

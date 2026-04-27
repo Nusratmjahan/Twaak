@@ -6,6 +6,11 @@ import 'package:myskinapp/core/app_scaffold.dart';
 import 'package:myskinapp/core/theme.dart';
 import 'package:myskinapp/providers.dart';
 
+// Muted color palette
+const _kMutedPrimary = Color(0xFF6F63B6); // soft purple
+const _kMutedSecondary = Color(0xFF8FA8C9); // soft blue-gray
+const _kMutedFab = Color(0xFF6B5FAF); // muted fab purple
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -41,7 +46,7 @@ class HomeScreen extends ConsumerWidget {
         }
       },
       child: AppScaffold(
-        title: 'MySkinApp',
+        title: 'Twaak',
         body: ListView(
           padding: EdgeInsets.all(tokens?.space.lg ?? 16),
           children: [
@@ -58,7 +63,7 @@ class HomeScreen extends ConsumerWidget {
           onPressed: () => context.push('/quiz'),
           icon: const Icon(Icons.auto_awesome),
           label: const Text('SKin AI'),
-          backgroundColor: Colors.purple.shade600,
+          backgroundColor: _kMutedFab,
         ),
       ),
     );
@@ -90,7 +95,7 @@ class _HeroCardState extends State<_HeroCard> {
         curve: Curves.easeOut,
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [cs.primary, cs.primaryContainer],
+            colors: [_kMutedPrimary, _kMutedSecondary],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -98,7 +103,7 @@ class _HeroCardState extends State<_HeroCard> {
           boxShadow: _hovering
               ? [
                   BoxShadow(
-                      color: cs.primary.withOpacity(0.25),
+                      color: _kMutedPrimary.withOpacity(0.2),
                       blurRadius: 20,
                       offset: const Offset(0, 8))
                 ]
@@ -120,7 +125,7 @@ class _HeroCardState extends State<_HeroCard> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Welcome to MySkinApp',
+                        'Welcome to Twaak',
                         style: Theme.of(context)
                             .textTheme
                             .titleLarge
@@ -145,7 +150,7 @@ class _HeroCardState extends State<_HeroCard> {
                   child: FilledButton.icon(
                     onPressed: widget.onTapAi,
                     style: FilledButton.styleFrom(
-                        backgroundColor: cs.secondary,
+                        backgroundColor: _kMutedSecondary,
                         elevation: _hovering ? 4 : 0),
                     icon: const Icon(Icons.psychology),
                     label: const Text('Start SKin AI'),
@@ -177,7 +182,7 @@ class _SectionHeader extends StatelessWidget {
             color: Colors.purple.shade50,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(icon, color: Colors.purple.shade600, size: 20),
+          child: Icon(icon, color: Colors.purple.shade400, size: 20),
         ),
         const SizedBox(width: 12),
         Text(
@@ -229,7 +234,7 @@ class _QuickStatsSection extends StatelessWidget {
             icon: Icons.book,
             label: 'Journal',
             value: '$journalCount',
-            gradient: [Colors.indigo.shade400, Colors.purple.shade400],
+            gradient: [Colors.indigo.shade300, Colors.purple.shade300],
           ),
         ),
         const SizedBox(width: 12),
@@ -238,7 +243,7 @@ class _QuickStatsSection extends StatelessWidget {
             icon: Icons.auto_awesome,
             label: 'AI Sessions',
             value: '$aiSessionsCount',
-            gradient: [Colors.purple.shade400, Colors.blue.shade400],
+            gradient: [Colors.purple.shade300, Colors.blue.shade300],
           ),
         ),
         const SizedBox(width: 12),
@@ -247,7 +252,7 @@ class _QuickStatsSection extends StatelessWidget {
             icon: Icons.medical_services,
             label: 'Consults',
             value: '$consultsCount',
-            gradient: [Colors.teal.shade400, Colors.cyan.shade400],
+            gradient: [Colors.teal.shade300, Colors.cyan.shade300],
           ),
         ),
       ],
@@ -322,28 +327,28 @@ class _FeaturesGrid extends StatelessWidget {
         label: 'SKin AI',
         description: 'AI-powered skin analysis',
         route: '/quiz',
-        gradient: [Colors.purple.shade500, Colors.blue.shade500],
+        gradient: [Colors.purple.shade400, Colors.blue.shade400],
       ),
       _FeatureData(
         icon: Icons.shopping_bag,
         label: 'Products',
         description: 'Browse skincare catalog',
         route: '/products',
-        gradient: [Colors.orange.shade400, Colors.amber.shade400],
+        gradient: [Colors.orange.shade300, Colors.amber.shade300],
       ),
       _FeatureData(
         icon: Icons.book,
         label: 'Journal',
         description: 'Track your progress',
         route: '/journal',
-        gradient: [Colors.indigo.shade500, Colors.purple.shade500],
+        gradient: [Colors.indigo.shade400, Colors.purple.shade400],
       ),
       _FeatureData(
         icon: Icons.medical_services,
         label: 'Consultation',
         description: 'Connect with doctors',
         route: '/consultation',
-        gradient: [Colors.teal.shade400, Colors.cyan.shade400],
+        gradient: [Colors.teal.shade300, Colors.cyan.shade300],
       ),
     ];
 
